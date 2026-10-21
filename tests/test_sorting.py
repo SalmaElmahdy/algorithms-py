@@ -1,4 +1,4 @@
-"""Tests for merge_sort and quick_sort.
+"""Tests for the sorting algorithms.
 
 Run with either:
     python -m pytest        (if pytest is installed)
@@ -8,17 +8,12 @@ Run with either:
 import random
 import unittest
 
-from algorithms.sorting import merge_sort, quick_sort
+from algorithms.sorting import bubble_sort, merge_sort, quick_sort, selection_sort
 
-SORTERS = [merge_sort, quick_sort]
+SORTERS = [bubble_sort, merge_sort, quick_sort, selection_sort]
 
 
 class ByRank:
-    """Orders by ``rank`` alone, so equal ranks are genuine ties.
-
-    Needed to observe stability now that merge_sort has no ``key`` parameter:
-    plain tuples compare on every field, so ties never occur.
-    """
 
     def __init__(self, rank, tag):
         self.rank = rank
@@ -83,12 +78,28 @@ class TestSorting(unittest.TestCase):
             for sort in SORTERS:
                 self.assertEqual(sort(data), expected)
 
-    def test_merge_sort_is_stable(self):
-        items = [ByRank(1, "a"), ByRank(1, "b"), ByRank(0, "c"), ByRank(1, "d"), ByRank(0, "e")]
-        result = merge_sort(items)
-        # Among equal ranks, original relative order is preserved.
-        expected = [ByRank(0, "c"), ByRank(0, "e"), ByRank(1, "a"), ByRank(1, "b"), ByRank(1, "d")]
-        self.assertEqual(result, expected)
+    def test_stable_sorts_keep_tie_order(self):
+        items = [
+            ByRank(1, "a"),
+            ByRank(1, "b"),
+            ByRank(0, "c"),
+            ByRank(1, "d"),
+            ByRank(0, "e"),
+        ]
+        expected = [
+            ByRank(0, "c"),
+            ByRank(0, "e"),
+            ByRank(1, "a"),
+            ByRank(1, "b"),
+            ByRank(1, "d"),
+        ]
+        for sort in [merge_sort, bubble_sort]:
+            self.assertEqual(sort(items), expected)
+
+    def test_selection_sort_is_not_stable(self):
+        items = [ByRank(1, "a"), ByRank(1, "b"), ByRank(0, "c")]
+        result = selection_sort(items)
+        self.assertEqual(result, [ByRank(0, "c"), ByRank(1, "b"), ByRank(1, "a")])
 
     def test_accepts_any_sequence(self):
         for sort in SORTERS:

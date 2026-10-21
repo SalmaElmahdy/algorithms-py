@@ -1,4 +1,4 @@
-"""Runnable demo: compare merge sort and quick sort.
+"""Runnable demo: compare the sorting algorithms.
 
 Run with:
     python demo.py
@@ -10,7 +10,7 @@ import random
 import time
 from typing import Callable, List, Sequence
 
-from algorithms.sorting import merge_sort, quick_sort
+from algorithms.sorting import bubble_sort, merge_sort, quick_sort, selection_sort
 
 
 def _time(fn: Callable[[Sequence[int]], List[int]], data: Sequence[int]) -> float:
@@ -25,6 +25,8 @@ def correctness_demo() -> None:
     print(f"input       : {data}")
     print(f"merge_sort  : {merge_sort(data)}")
     print(f"quick_sort  : {quick_sort(data)}")
+    print(f"bubble_sort : {bubble_sort(data)}")
+    print(f"selection   : {selection_sort(data)}")
 
     words = ["pear", "fig", "apple", "kiwi", "banana"]
     print(f"strings     : {merge_sort(words)}")
@@ -56,6 +58,8 @@ def stability_demo() -> None:
     print(f"input       : {cards}")
     print(f"merge_sort  : {merge_sort(cards)}   (stable: ties keep order)")
     print(f"quick_sort  : {quick_sort(cards)}   (not stable: order may change)")
+    print(f"bubble_sort : {bubble_sort(cards)}   (stable: only adjacent swaps)")
+    print(f"selection   : {selection_sort(cards)}   (not stable: long-distance swaps)")
     print()
 
 
@@ -75,10 +79,28 @@ def performance_demo() -> None:
     print("wins in wall-clock time. The point here is the shape of the growth.")
 
 
+def quadratic_demo() -> None:
+    print("== O(n^2) sorts vs. O(n log n) sorts (milliseconds) ==")
+    sizes = [250, 500, 1_000, 2_000]
+    print(f"{'n':>8} | {'bubble':>10} | {'selection':>10} | {'merge':>10} | {'quick':>10}")
+    print("-" * 60)
+    for n in sizes:
+        data = [random.randint(0, n) for _ in range(n)]
+        times = [_time(fn, data) for fn in (bubble_sort, selection_sort, merge_sort, quick_sort)]
+        print(f"{n:>8} | " + " | ".join(f"{t:>10.2f}" for t in times))
+    print()
+    print("Doubling n roughly quadruples bubble/selection time: that is O(n^2).")
+    already_sorted = list(range(2_000))
+    print(f"bubble_sort on already-sorted n=2000: {_time(bubble_sort, already_sorted):.2f} ms"
+          " (early exit makes this O(n))")
+    print()
+
+
 def main() -> None:
     random.seed(42)
     correctness_demo()
     stability_demo()
+    quadratic_demo()
     performance_demo()
 
 
